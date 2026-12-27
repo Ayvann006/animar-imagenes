@@ -3,13 +3,18 @@
 
     python3 openverse.py buscar "coffee shop" --formato vertical
     python3 openverse.py descargar ID [ID ...]
+    python3 openverse.py registrar CORREO    (una sola vez, para tener cupo propio)
+    python3 openverse.py estado              (ver si la clave está activa)
 
 Por defecto solo muestra imágenes que permiten uso comercial y modificación.
 Cada descarga queda anotada en imagenes/CREDITOS.md.
 """
 import argparse
+import functools
 import json
+import os
 import re
+import secrets
 import sys
 import unicodedata
 import urllib.error
@@ -18,8 +23,10 @@ import urllib.request
 import uuid
 from pathlib import Path
 
-API = "https://api.openverse.org/v1/images/"
+BASE = "https://api.openverse.org/v1/"
+API = BASE + "images/"
 CARPETA = Path(__file__).resolve().parent / "imagenes"
+CLAVE = Path(__file__).resolve().parent / ".openverse.json"  # ignorado por Git
 FORMATOS = {"vertical": "tall", "horizontal": "wide", "cuadrado": "square"}
 EXTENSIONES = {
     "image/jpeg": "jpg",
@@ -32,8 +39,23 @@ EXTENSIONES = {
 LICENCIAS_LIBRES = {"cc0", "pdm", "by", "by-sa"}
 
 
-def pedir(url):
-    pedido = urllib.request.Request(url, headers={"User-Agent": "openverse-script/1.0"})
+@functools.cache
+def token():
+    clave = json.loads(CLAVE.read_text("utf-8"))
+    formulario = {
+        "grant_type": "client_credentials",
+        "client_id": clave["client_id"],
+        "client_secret": clave["client_secret"],
+    }
+    cuerpo = urllib.parse.urlencode(formulario).encode()
+    return json.loads(pedir(BASE + "auth_tokens/token/", cuerpo, con_clave=False)[0])["access_token"]
+
+
+def pedir(url, cuerpo=None, con_clave=True):
+    """Hace un GET, o un POST de formulario si hay cuerpo. Usa la clave si está guardada."""
+    pedido = urllib.request.Request(url, data=cuerpo, headers={"User-Agent": "openverse-script/1.0"})
+    if con_clave and CLAVE.exists():
+        pedido.add_header("Authorization", f"Bearer {token()}")
     try:
         with urllib.request.urlopen(pedido, timeout=60) as r:
             return r.read(), r.headers.get_content_type()
@@ -91,6 +113,32 @@ def descargar(args):
             print(f"    AVISO: la licencia {img['license'].upper()} limita el uso comercial o la edición.")
 
 
+def registrar(args):
+    if CLAVE.exists():
+        sys.exit(f"Ya hay una clave guardada en {CLAVE}; no se registra otra.")
+    formulario = {
+        "name": f"buscador-imagenes-{secrets.token_hex(4)}",
+        "description": "Small personal script that searches for openly licensed images and "
+        "downloads a few of them, with attribution, to illustrate short videos.",
+        "email": args.correo,
+    }
+    cuerpo = urllib.parse.urlencode(formulario).encode()
+    respuesta = pedir(BASE + "auth_tokens/register/", cuerpo, con_clave=False)[0]
+    # Openverse no vuelve a mostrar la clave: se guarda antes de cualquier otra cosa.
+    with os.fdopen(os.open(CLAVE, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "wb") as f:
+        f.write(respuesta)
+    print(f"Registro hecho. La clave quedó en {CLAVE.name} (no se sube a Git).")
+    print("Falta un paso: abre el correo de Openverse y pulsa el enlace de confirmación.")
+
+
+def estado(args):
+    if not CLAVE.exists():
+        sys.exit("No hay clave guardada; se usa el cupo anónimo.")
+    datos = json.loads(pedir(BASE + "rate_limit/")[0])
+    print("Correo confirmado:", "sí" if datos["verified"] else "no, sigue el cupo anónimo")
+    print("Consultas hoy:", datos["requests_today"] or 0)
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(required=True)
@@ -106,6 +154,13 @@ def main():
     d = sub.add_parser("descargar", help="descargar imágenes por ID")
     d.add_argument("ids", nargs="+", type=uuid.UUID, metavar="ID")
     d.set_defaults(func=descargar)
+
+    r = sub.add_parser("registrar", help="pedir una clave propia a Openverse")
+    r.add_argument("correo")
+    r.set_defaults(func=registrar)
+
+    e = sub.add_parser("estado", help="ver si la clave está activa")
+    e.set_defaults(func=estado)
 
     args = p.parse_args()
     args.func(args)
