@@ -6,6 +6,7 @@ import { Construccion } from "./construccion/Construccion";
 import { Formatos } from "./construccion/Formatos";
 import { Gancho } from "./construccion/Gancho";
 import { Trazos } from "./construccion/Trazos";
+import { Pruebas } from "./pruebas/Pruebas";
 
 export const RemotionRoot: React.FC = () => {
   const { delayRender, continueRender, cancelRender } = useDelayRender();
@@ -20,6 +21,14 @@ export const RemotionRoot: React.FC = () => {
         id="Construccion"
         component={Construccion}
         durationInFrames={600}
+        fps={30}
+        width={1080}
+        height={1920}
+      />
+      <Composition
+        id="Pruebas"
+        component={Pruebas}
+        durationInFrames={900}
         fps={30}
         width={1080}
         height={1920}
