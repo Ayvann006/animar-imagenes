@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Composition, Folder, useDelayRender } from "remotion";
+import { Composition, Folder, Still, useDelayRender } from "remotion";
 import { fontsReady } from "./fonts";
 import { Cierre } from "./construccion/Cierre";
 import { Construccion } from "./construccion/Construccion";
@@ -7,6 +7,8 @@ import { Formatos } from "./construccion/Formatos";
 import { Gancho } from "./construccion/Gancho";
 import { Trazos } from "./construccion/Trazos";
 import { Pruebas } from "./pruebas/Pruebas";
+import { DURACION, Pruebas3D } from "./pruebas3d/Pruebas3D";
+import { Lamina } from "./pruebas3d/Texturas";
 
 export const RemotionRoot: React.FC = () => {
   const { delayRender, continueRender, cancelRender } = useDelayRender();
@@ -32,6 +34,21 @@ export const RemotionRoot: React.FC = () => {
         fps={30}
         width={1080}
         height={1920}
+      />
+      <Composition
+        id="Pruebas3D"
+        component={Pruebas3D}
+        durationInFrames={DURACION}
+        fps={30}
+        width={1080}
+        height={1920}
+      />
+      <Still
+        id="Lamina"
+        component={Lamina}
+        width={1024}
+        height={1024}
+        defaultProps={{ tipo: "recargado" as const }}
       />
       <Folder name="Construccion-Escenas">
         <Composition

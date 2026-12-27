@@ -43,7 +43,8 @@ export const LogoClaro: React.FC<Props & { readonly ancho: number }> = ({
     </div>
     <div
       style={{
-        fontFamily: "Baloo 2",
+        // Un nombre con número va entre comillas: si no, CSS lo descarta.
+        fontFamily: "'Baloo 2'",
         fontWeight: 800,
         fontSize: ancho * 0.142,
         lineHeight: 0.82,
