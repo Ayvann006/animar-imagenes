@@ -6,6 +6,7 @@ import { Construccion } from "./construccion/Construccion";
 import { Formatos } from "./construccion/Formatos";
 import { Gancho } from "./construccion/Gancho";
 import { Trazos } from "./construccion/Trazos";
+import { MuestraA, MuestraB } from "./espacio/Muestras";
 import { Identidad } from "./identidad/Identidad";
 import { FIN } from "./identidad/tiempos";
 import { Pruebas } from "./pruebas/Pruebas";
@@ -61,6 +62,8 @@ export const RemotionRoot: React.FC = () => {
         height={1024}
         defaultProps={{ tipo: "recargado" as const }}
       />
+      <Still id="EspacioA" component={MuestraA} width={1080} height={1920} />
+      <Still id="EspacioB" component={MuestraB} width={1080} height={1920} />
       <Folder name="Construccion-Escenas">
         <Composition
           id="Gancho"
