@@ -32,7 +32,7 @@ type Tramo = {
 
 export const TRAMOS: readonly Tramo[] = [
   {
-    hasta: 72,
+    hasta: 75,
     renglones: [
       {
         y: 1212,
@@ -54,7 +54,7 @@ export const TRAMOS: readonly Tramo[] = [
     destacada: { texto: "toda", desde: TODA, y: 1376, px: 200 },
   },
   {
-    hasta: 147,
+    hasta: 152,
     renglones: [
       {
         y: 1180,
@@ -121,7 +121,7 @@ export const TRAMOS: readonly Tramo[] = [
     ],
   },
   {
-    hasta: 321,
+    hasta: 325,
     renglones: [
       {
         y: 1236,
@@ -178,7 +178,7 @@ export const TRAMOS: readonly Tramo[] = [
     ],
   },
   {
-    hasta: 460,
+    hasta: 464,
     renglones: [
       {
         y: 1236,
@@ -211,7 +211,8 @@ export const TRAMOS: readonly Tramo[] = [
     ],
   },
   {
-    hasta: SILENCIO[1],
+    // Espera al final del silencio para irse: ahí nada se mueve.
+    hasta: SILENCIO[1] + 6,
     renglones: [
       { y: 1212, palabras: [["en", 16.8]] },
       {

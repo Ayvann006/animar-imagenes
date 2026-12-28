@@ -135,7 +135,7 @@ export const Subtitulos: React.FC = () => {
         fontSize: 70,
         letterSpacing: "-0.01em",
         color: C.marfil,
-        opacity: hasta === TRAMOS.at(-1)?.hasta ? 1 : sale,
+        opacity: sale,
       }}
     >
       {renglones.map(({ y, palabras }) => (
