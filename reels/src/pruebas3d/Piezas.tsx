@@ -10,7 +10,7 @@ const clamp = {
 } as const;
 
 const letras = new Map<string, THREE.BufferGeometry>();
-const letra = (c: string, fondo: number) => {
+export const letra = (c: string, fondo: number) => {
   const k = c + fondo;
   let g = letras.get(k);
   if (!g) {
@@ -30,7 +30,7 @@ const letra = (c: string, fondo: number) => {
 };
 
 let regla: CanvasRenderingContext2D | null = null;
-const medir = (texto: string) => {
+export const medir = (texto: string) => {
   regla ??= document.createElement("canvas").getContext("2d");
   if (!regla) return { xs: [], ancho: 0 };
   regla.font = '500 200px "Inter Tight"';

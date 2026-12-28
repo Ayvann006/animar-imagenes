@@ -6,6 +6,8 @@ import { Construccion } from "./construccion/Construccion";
 import { Formatos } from "./construccion/Formatos";
 import { Gancho } from "./construccion/Gancho";
 import { Trazos } from "./construccion/Trazos";
+import { Identidad } from "./identidad/Identidad";
+import { FIN } from "./identidad/tiempos";
 import { Pruebas } from "./pruebas/Pruebas";
 import { DURACION, Pruebas3D } from "./pruebas3d/Pruebas3D";
 import { Lamina } from "./pruebas3d/Texturas";
@@ -42,6 +44,15 @@ export const RemotionRoot: React.FC = () => {
         fps={30}
         width={1080}
         height={1920}
+      />
+      <Composition
+        id="Identidad"
+        component={Identidad}
+        durationInFrames={FIN}
+        fps={30}
+        width={1080}
+        height={1920}
+        defaultProps={{ voz: true }}
       />
       <Still
         id="Lamina"
